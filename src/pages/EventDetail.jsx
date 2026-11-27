@@ -59,7 +59,9 @@ export default function EventDetail() {
 
   async function upload(file) {
     if (!file) return
-    if (!file.name.toLowerCase().endsWith('.pptx')) return toast.error('Only .pptx files are accepted. Save your slides as PowerPoint (.pptx) and try again.')
+    const ALLOWED = ['.pptx', '.pdf', '.docx', '.png', '.jpg']   // use [] to allow any type
+if (ALLOWED.length && !ALLOWED.some(ext => file.name.toLowerCase().endsWith(ext)))
+  return toast.error(`Allowed types: ${ALLOWED.join(', ')}`)
     if (file.size > MAX_FILE_SIZE) return toast.error(`This file is ${fmtSize(file.size)}. The limit is ${fmtSize(MAX_FILE_SIZE)}.`)
 
     setUploading(true)
@@ -73,6 +75,7 @@ export default function EventDetail() {
     const { error } = await supabase.from('submissions').upsert(
       { event_id: id, member_id: uid, file_name: file.name, storage_path: path, file_size: file.size, uploaded_at: new Date().toISOString() },
       { onConflict: 'event_id,member_id' },
+      { contentType: file.type || 'application/octet-stream', upsert: false },
     )
     if (error) {
       await supabase.storage.from(BUCKET).remove([path])
@@ -155,7 +158,7 @@ export default function EventDetail() {
       {/* Your upload */}
       <section aria-labelledby="your-file">
         <h2 id="your-file" className="mb-3 font-display text-xl font-bold">Your presentation</h2>
-        <input ref={fileInput} type="file" hidden accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation"
+        <input ref={fileInput} type="file" hidden accept=".pptx,.pdf,.docx,.png,.jpg"
           onChange={e => { upload(e.target.files[0]); e.target.value = '' }} />
 
         {mine && (
@@ -184,8 +187,8 @@ export default function EventDetail() {
             className={`rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors ${dragging ? 'border-signal bg-signal-tint' : 'border-line bg-white'}`}
           >
             <CloudUpload size={30} className="mx-auto text-signal" />
-            <p className="mt-2 font-medium">{mine ? 'Upload a new version' : 'Drop your .pptx here'}</p>
-            <p className="text-sm text-ink-soft">PowerPoint files only, up to {fmtSize(MAX_FILE_SIZE)}.{mine && ' The new file replaces your current one.'}</p>
+            <p className="mt-2 font-medium">{mine ? 'Upload a new version' : 'Drop your .pptx, .pdf, .doc etc here'}</p>
+            <p className="text-sm text-ink-soft">Any files accepted, up to {fmtSize(MAX_FILE_SIZE)}.{mine && ' The new file replaces your current one.'}</p>
             <Button variant="signal" className="mt-4" busy={uploading} onClick={() => fileInput.current.click()}>
               {mine ? <><RefreshCw size={16} />Replace file</> : <><CloudUpload size={16} />Choose file</>}
             </Button>
@@ -205,7 +208,7 @@ export default function EventDetail() {
           <EmptyState title="Nothing uploaded yet">Files appear here as soon as members upload them.</EmptyState>
         ) : (
           <div className="overflow-x-auto rounded-xl border border-line bg-white">
-            <table className="w-full min-w-[640px] text-left text-sm">
+            <table className="w-full min-w-160 text-left text-sm">
               <thead className="border-b border-line bg-paper text-ink-soft">
                 <tr>
                   <th className="px-4 py-3 font-medium">Member</th>
@@ -227,8 +230,8 @@ export default function EventDetail() {
                       <td className="px-4 py-3 text-ink-soft">{fmtDateTime(s.uploaded_at)}</td>
                       <td className="px-4 py-3">
                         <div className="flex justify-end gap-1">
-                          <Button variant="ghost" className="!px-3 !py-1.5" onClick={() => download(s)} aria-label={`Download ${s.file_name}`}><Download size={16} />Download</Button>
-                          {isCR && <Button variant="ghost" className="!px-2 !py-1.5 text-danger" onClick={() => removeSub(s, false)} aria-label="Remove file"><Trash2 size={16} /></Button>}
+                          <Button variant="ghost" className="px-3! py-1.5!" onClick={() => download(s)} aria-label={`Download ${s.file_name}`}><Download size={16} />Download</Button>
+                          {isCR && <Button variant="ghost" className="px-2! py-1.5! text-danger" onClick={() => removeSub(s, false)} aria-label="Remove file"><Trash2 size={16} /></Button>}
                         </div>
                       </td>
                     </tr>
