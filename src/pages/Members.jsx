@@ -71,7 +71,7 @@ export default function Members() {
         <>
           <input className={`${inputClass} mb-3 max-w-xs`} placeholder="Search name or student ID" value={query} onChange={e => setQuery(e.target.value)} aria-label="Search members" />
           <div className="overflow-x-auto rounded-xl border border-line bg-white">
-            <table className="w-full min-w-[720px] text-left text-sm">
+            <table className="w-full min-w-180 text-left text-sm">
               <thead className="border-b border-line bg-paper text-ink-soft">
                 <tr><th className="px-4 py-3 font-medium">Name</th><th className="px-4 py-3 font-medium">Student ID</th><th className="px-4 py-3 font-medium">Role</th><th className="px-4 py-3 font-medium">Added</th><th className="px-4 py-3" /></tr>
               </thead>
@@ -86,10 +86,10 @@ export default function Members() {
                       <td className="px-4 py-3 text-ink-soft">{fmtDate(m.created_at)}</td>
                       <td className="px-4 py-3">
                         <div className="flex justify-end gap-1">
-                          <Button variant="ghost" className="!px-2 !py-1.5" onClick={() => resetPassword(m)} title="Reset password" aria-label={`Reset password for ${m.full_name}`}><KeyRound size={16} /></Button>
+                          <Button variant="ghost" className="px-2! py-1.5!" onClick={() => resetPassword(m)} title="Reset password" aria-label={`Reset password for ${m.full_name}`}><KeyRound size={16} /></Button>
                           {!self && <>
-                            <Button variant="ghost" className="!px-2 !py-1.5" onClick={() => toggleRole(m)} title={m.role === 'cr' ? 'Make member' : 'Make CR'} aria-label={m.role === 'cr' ? `Make ${m.full_name} a member` : `Make ${m.full_name} a CR`}>{m.role === 'cr' ? <ShieldOff size={16} /> : <ShieldCheck size={16} />}</Button>
-                            <Button variant="ghost" className="!px-2 !py-1.5 text-danger" onClick={() => remove(m)} title="Delete" aria-label={`Delete ${m.full_name}`}><Trash2 size={16} /></Button>
+                            <Button variant="ghost" className="px-2! py-1.5!" onClick={() => toggleRole(m)} title={m.role === 'cr' ? 'Make member' : 'Make CR'} aria-label={m.role === 'cr' ? `Make ${m.full_name} a member` : `Make ${m.full_name} a CR`}>{m.role === 'cr' ? <ShieldOff size={16} /> : <ShieldCheck size={16} />}</Button>
+                            <Button variant="ghost" className="px-2! py-1.5! text-danger" onClick={() => remove(m)} title="Delete" aria-label={`Delete ${m.full_name}`}><Trash2 size={16} /></Button>
                           </>}
                         </div>
                       </td>
