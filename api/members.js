@@ -48,7 +48,7 @@ async function createMembers(admin, { members, defaultPassword }) {
     const password = defaultPassword ? String(defaultPassword) : generatePassword()
 
     if (!full_name || !EMAIL_RE.test(email)) {
-      results.push({ full_name, email, ok: false, error: 'Needs a name and a valid email.' })
+      results.push({ full_name, email, ok: false, error: 'Needs a name and a valid student ID.' })
       continue
     }
     const { error } = await admin.auth.admin.createUser({

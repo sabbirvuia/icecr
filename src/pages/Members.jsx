@@ -3,14 +3,15 @@ import { Copy, Download, KeyRound, ShieldCheck, ShieldOff, Trash2, UserPlus } fr
 import { membersApi, supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { fmtDate } from '../lib/format'
+import { idToEmail } from '../lib/config'
 import { Badge, Button, EmptyState, Field, Modal, Spinner, inputClass, useToast } from '../components/ui'
 
 const CHUNK = 20
 
 function parseLines(text) {
   return text.split('\n').map(l => l.trim()).filter(Boolean).map(line => {
-    const [full_name = '', email = '', student_id = ''] = line.split(/[,\t]/).map(s => s.trim())
-    return { full_name, email, student_id }
+    const [full_name = '', student_id = ''] = line.split(/[,\t]/).map(s => s.trim())
+    return { full_name, student_id, email: idToEmail(student_id) }
   })
 }
 
@@ -41,7 +42,7 @@ export default function Members() {
   async function resetPassword(m) {
     if (!window.confirm(`Generate a new password for ${m.full_name}? Their old password stops working.`)) return
     const res = await run('reset-password', { userId: m.id })
-    if (res) setCredentials({ title: 'New password', rows: [{ full_name: m.full_name, email: m.email, password: res.password }] })
+    if (res) setCredentials({ title: 'New password', rows: [{ full_name: m.full_name, email: m.email, student_id: m.student_id, password: res.password }] })
   }
   const toggleRole = m => run('set-role', { userId: m.id, role: m.role === 'cr' ? 'member' : 'cr' }, m.role === 'cr' ? `${m.full_name} is now a member.` : `${m.full_name} is now a CR.`)
   async function remove(m) {
@@ -59,7 +60,7 @@ export default function Members() {
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-3xl font-bold">Members</h1>
-          <p className="mt-1 text-ink-soft">Create logins for your batch. Share each email and password with the member.</p>
+          <p className="mt-1 text-ink-soft">Create logins for your batch. Share each student ID and password with the member.</p>
         </div>
         <Button variant="signal" onClick={() => setAdding(true)}><UserPlus size={18} />Add members</Button>
       </div>
@@ -68,27 +69,27 @@ export default function Members() {
         <EmptyState title="No members yet" />
       ) : (
         <>
-          <input className={`${inputClass} mb-3 max-w-xs`} placeholder="Search name, email or ID" value={query} onChange={e => setQuery(e.target.value)} aria-label="Search members" />
+          <input className={`${inputClass} mb-3 max-w-xs`} placeholder="Search name or student ID" value={query} onChange={e => setQuery(e.target.value)} aria-label="Search members" />
           <div className="overflow-x-auto rounded-xl border border-line bg-white">
-            <table className="w-full min-w-180 text-left text-sm">
+            <table className="w-full min-w-[720px] text-left text-sm">
               <thead className="border-b border-line bg-paper text-ink-soft">
-                <tr><th className="px-4 py-3 font-medium">Name</th><th className="px-4 py-3 font-medium">Email</th><th className="px-4 py-3 font-medium">Role</th><th className="px-4 py-3 font-medium">Added</th><th className="px-4 py-3" /></tr>
+                <tr><th className="px-4 py-3 font-medium">Name</th><th className="px-4 py-3 font-medium">Student ID</th><th className="px-4 py-3 font-medium">Role</th><th className="px-4 py-3 font-medium">Added</th><th className="px-4 py-3" /></tr>
               </thead>
               <tbody className="divide-y divide-line">
                 {shown.map(m => {
                   const self = m.id === session.user.id
                   return (
                     <tr key={m.id}>
-                      <td className="px-4 py-3"><div className="font-medium">{m.full_name}{self && <span className="ml-2 text-xs text-signal-dark">You</span>}</div>{m.student_id && <div className="text-xs text-ink-soft">{m.student_id}</div>}</td>
-                      <td className="px-4 py-3 text-ink-soft">{m.email}</td>
+                      <td className="px-4 py-3"><div className="font-medium">{m.full_name}{self && <span className="ml-2 text-xs text-signal-dark">You</span>}</div></td>
+                      <td className="px-4 py-3 text-ink-soft">{m.student_id || m.email}</td>
                       <td className="px-4 py-3"><Badge tone={m.role === 'cr' ? 'signal' : 'neutral'}>{m.role === 'cr' ? 'CR' : 'Member'}</Badge></td>
                       <td className="px-4 py-3 text-ink-soft">{fmtDate(m.created_at)}</td>
                       <td className="px-4 py-3">
                         <div className="flex justify-end gap-1">
-                          <Button variant="ghost" className="px-2! py-1.5!" onClick={() => resetPassword(m)} title="Reset password" aria-label={`Reset password for ${m.full_name}`}><KeyRound size={16} /></Button>
+                          <Button variant="ghost" className="!px-2 !py-1.5" onClick={() => resetPassword(m)} title="Reset password" aria-label={`Reset password for ${m.full_name}`}><KeyRound size={16} /></Button>
                           {!self && <>
-                            <Button variant="ghost" className="px-2! py-1.5!" onClick={() => toggleRole(m)} title={m.role === 'cr' ? 'Make member' : 'Make CR'} aria-label={m.role === 'cr' ? `Make ${m.full_name} a member` : `Make ${m.full_name} a CR`}>{m.role === 'cr' ? <ShieldOff size={16} /> : <ShieldCheck size={16} />}</Button>
-                            <Button variant="ghost" className="px-2! py-1.5! text-danger" onClick={() => remove(m)} title="Delete" aria-label={`Delete ${m.full_name}`}><Trash2 size={16} /></Button>
+                            <Button variant="ghost" className="!px-2 !py-1.5" onClick={() => toggleRole(m)} title={m.role === 'cr' ? 'Make member' : 'Make CR'} aria-label={m.role === 'cr' ? `Make ${m.full_name} a member` : `Make ${m.full_name} a CR`}>{m.role === 'cr' ? <ShieldOff size={16} /> : <ShieldCheck size={16} />}</Button>
+                            <Button variant="ghost" className="!px-2 !py-1.5 text-danger" onClick={() => remove(m)} title="Delete" aria-label={`Delete ${m.full_name}`}><Trash2 size={16} /></Button>
                           </>}
                         </div>
                       </td>
@@ -140,8 +141,8 @@ function AddMembers({ onClose, onDone }) {
   return (
     <Modal title="Add members" onClose={onClose} wide>
       <form onSubmit={submit} className="space-y-4">
-        <Field label="One member per line" hint="Format: Full name, email, student ID (ID is optional). You can paste straight from a spreadsheet.">
-          <textarea rows={8} required value={text} onChange={e => setText(e.target.value)} className={`${inputClass} font-mono text-sm`} placeholder={'Rahim Uddin, rahim@example.com, 262-50-001\nSadia Akter, sadia@example.com, 262-50-002'} />
+        <Field label="One member per line" hint="Format: Full name, student ID. Members sign in with the student ID. You can paste straight from a spreadsheet.">
+          <textarea rows={8} required value={text} onChange={e => setText(e.target.value)} className={`${inputClass} font-mono text-sm`} placeholder={'Rahim Uddin, 262-50-001\nSadia Akter, 262-50-002'} />
         </Field>
         <Field label="Same password for everyone (optional)" hint="Leave empty to give each member a different random password. Members cannot change it themselves, so ask the CR to reset it if forgotten.">
           <input value={password} onChange={e => setPassword(e.target.value)} minLength={6} className={inputClass} placeholder="At least 6 characters" />
@@ -158,7 +159,8 @@ function AddMembers({ onClose, onDone }) {
 
 function Credentials({ title, rows, onClose }) {
   const toast = useToast()
-  const asText = rows.map(r => `${r.full_name}\t${r.email}\t${r.password}`).join('\n')
+  const idOf = r => r.student_id || r.email
+  const asText = rows.map(r => `${r.full_name}\t${idOf(r)}\t${r.password}`).join('\n')
 
   async function copy() {
     try { await navigator.clipboard.writeText(asText); toast.success('Copied. Paste into a spreadsheet or chat.') }
@@ -166,7 +168,7 @@ function Credentials({ title, rows, onClose }) {
   }
   function csv() {
     const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`
-    const body = ['Name,Email,Password', ...rows.map(r => [r.full_name, r.email, r.password].map(esc).join(','))].join('\n')
+    const body = ['Name,Student ID,Password', ...rows.map(r => [r.full_name, idOf(r), r.password].map(esc).join(','))].join('\n')
     const a = document.createElement('a')
     a.href = URL.createObjectURL(new Blob([body], { type: 'text/csv' }))
     a.download = 'ice-hub-logins.csv'
@@ -179,8 +181,8 @@ function Credentials({ title, rows, onClose }) {
       <p className="mb-3 rounded-lg bg-amber-tint px-3 py-2 text-sm text-amber">Passwords are shown only now. Copy or download them before closing this window.</p>
       <div className="max-h-72 overflow-auto rounded-lg border border-line">
         <table className="w-full text-left text-sm">
-          <thead className="sticky top-0 bg-paper text-ink-soft"><tr><th className="px-3 py-2 font-medium">Name</th><th className="px-3 py-2 font-medium">Email</th><th className="px-3 py-2 font-medium">Password</th></tr></thead>
-          <tbody className="divide-y divide-line">{rows.map(r => <tr key={r.email}><td className="px-3 py-2">{r.full_name}</td><td className="px-3 py-2">{r.email}</td><td className="px-3 py-2 font-mono">{r.password}</td></tr>)}</tbody>
+          <thead className="sticky top-0 bg-paper text-ink-soft"><tr><th className="px-3 py-2 font-medium">Name</th><th className="px-3 py-2 font-medium">Student ID</th><th className="px-3 py-2 font-medium">Password</th></tr></thead>
+          <tbody className="divide-y divide-line">{rows.map(r => <tr key={r.email}><td className="px-3 py-2">{r.full_name}</td><td className="px-3 py-2">{idOf(r)}</td><td className="px-3 py-2 font-mono">{r.password}</td></tr>)}</tbody>
         </table>
       </div>
       <div className="mt-4 flex justify-end gap-2">
