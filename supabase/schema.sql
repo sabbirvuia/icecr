@@ -140,7 +140,8 @@ drop policy if exists "subs_read"   on public.submissions;
 drop policy if exists "subs_insert" on public.submissions;
 drop policy if exists "subs_update" on public.submissions;
 drop policy if exists "subs_delete" on public.submissions;
-create policy "subs_read"   on public.submissions for select to authenticated using (true);
+create policy "subs_read"   on public.submissions for select to authenticated
+  using (member_id = (select auth.uid()) or public.is_cr());
 create policy "subs_insert" on public.submissions for insert to authenticated
   with check (member_id = (select auth.uid()) and public.event_accepts_uploads(event_id));
 create policy "subs_update" on public.submissions for update to authenticated
@@ -173,7 +174,8 @@ drop policy if exists "pres_read"   on storage.objects;
 drop policy if exists "pres_upload" on storage.objects;
 drop policy if exists "pres_delete" on storage.objects;
 create policy "pres_read" on storage.objects for select to authenticated
-  using (bucket_id = 'presentations');
+  using (bucket_id = 'presentations'
+         and (public.is_cr() or (storage.foldername(name))[2] = (select auth.uid())::text));
 create policy "pres_upload" on storage.objects for insert to authenticated
   with check (bucket_id = 'presentations'
     and (storage.foldername(name))[2] = (select auth.uid())::text

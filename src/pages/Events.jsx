@@ -81,12 +81,14 @@ export default function Events() {
                       <CalendarClock size={14} />{ev.deadline ? `Deadline ${fmtDateTime(ev.deadline)}` : 'No deadline'}
                     </p>
                   </div>
+                  {isCR && (
                   <div className="hidden w-44 shrink-0 sm:block">
                     <div className="mb-1 flex justify-between text-xs text-ink-soft"><span>Submitted</span><span>{s.done} / {total}</span></div>
                     <div className="h-1.5 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
                       <div className="h-full rounded-full bg-signal" style={{ width: `${pct}%` }} />
                     </div>
                   </div>
+                  )}
                   <ChevronRight size={18} className="shrink-0 text-ink-soft" />
                 </Link>
               </li>

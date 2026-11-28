@@ -174,22 +174,20 @@ export default function Login() {
 
         {/* Main hero */}
         <div className="relative z-10 max-w-xl">
-          <div className="login-enter login-delay-1 mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-4 py-2 text-sm text-blue-100">
+          <div className="login-enter login-delay-1 mb-6 mt-1 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-4 py-2 text-sm text-blue-100">
             <Sparkles size={15} />
-            <span>One platform. Every presentation.</span>
+            <span>One platform. Every possibility.</span>
           </div>
 
           <h1 className="login-enter login-delay-1 font-display text-5xl font-bold leading-[1.12] tracking-tight xl:text-6xl">
-            Your ideas deserve
+           Your academic life 
             <span className="mt-2 block text-blue-300">
-              the spotlight.
+              organized.
             </span>
           </h1>
 
           <p className="login-enter login-delay-2 mt-7 max-w-md text-base leading-8 text-white/65 xl:text-lg">
-            Manage presentation events, submit your slides, and access
-            academic resources — all in one organized space for the
-            Department of ICE.
+            A unified digital platform for the Department of ICE to manage academic activities, share resources, coordinate batch communication, and simplify everyday student tasks — with room to grow into a smarter online CR platform.
           </p>
 
           {/* Feature cards */}
