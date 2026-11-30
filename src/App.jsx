@@ -4,6 +4,9 @@ import { isSupabaseConfigured } from './lib/supabase'
 import { Button, FullScreen, Spinner } from './components/ui'
 import Layout from './components/Layout'
 import Login from './pages/Login'
+import Schedule from './pages/Schedule'
+import Resources from './pages/Resources'
+import Course from './pages/Course'
 import Events from './pages/Events'
 import EventDetail from './pages/EventDetail'
 import Members from './pages/Members'
@@ -41,7 +44,10 @@ export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<Events />} />
+        <Route index element={<Schedule />} />
+        <Route path="resources" element={<Resources />} />
+        <Route path="resources/:courseId" element={<Course />} />
+        <Route path="events" element={<Events />} />
         <Route path="events/:id" element={<EventDetail />} />
         <Route path="members" element={isCR ? <Members /> : <Navigate to="/" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />

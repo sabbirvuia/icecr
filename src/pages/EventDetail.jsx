@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, CalendarClock, CloudUpload, Download, FileText, Lock, Pencil, RefreshCw, Trash2, Unlock } from 'lucide-react'
-import { BUCKET, MAX_FILE_SIZE, PPTX_MIME, supabase } from '../lib/supabase'
+import { ArrowLeft, CalendarClock, CloudUpload, Download, Eye, FileText, Lock, Pencil, RefreshCw, Trash2, Unlock } from 'lucide-react'
+import { BUCKET, MAX_FILE_SIZE, supabase } from '../lib/supabase'
+import { canPreview, checkFile, downloadFile, safeName } from '../lib/files'
+import FileViewer from '../components/FileViewer'
 import { useAuth } from '../context/AuthContext'
 import { eventState, fmtDateTime, fmtSize } from '../lib/format'
 import { Badge, Button, EmptyState, Spinner, inputClass, useToast } from '../components/ui'
@@ -21,6 +23,7 @@ export default function EventDetail() {
   const [dragging, setDragging] = useState(false)
   const [editing, setEditing] = useState(false)
   const [query, setQuery] = useState('')
+  const [viewing, setViewing] = useState(null)
 
   const uid = session.user.id
 
@@ -59,15 +62,14 @@ export default function EventDetail() {
 
   async function upload(file) {
     if (!file) return
-    if (!file.name.toLowerCase().endsWith('.pptx')) return toast.error('Only .pptx files are accepted. Save your slides as PowerPoint (.pptx) and try again.')
-    if (file.size > MAX_FILE_SIZE) return toast.error(`This file is ${fmtSize(file.size)}. The limit is ${fmtSize(MAX_FILE_SIZE)}.`)
+    const problem = checkFile(file, MAX_FILE_SIZE)
+    if (problem) return toast.error(problem)
 
     setUploading(true)
-    const safeName = file.name.replace(/[^\w.\-]+/g, '_')
-    const path = `${id}/${uid}/${Date.now()}-${safeName}`
+    const path = `${id}/${uid}/${Date.now()}-${safeName(file.name)}`
     const oldPath = mine?.storage_path
 
-    const up = await supabase.storage.from(BUCKET).upload(path, file, { contentType: PPTX_MIME, upsert: false })
+    const up = await supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type || 'application/octet-stream', upsert: false })
     if (up.error) { setUploading(false); return toast.error(`Upload failed: ${up.error.message}`) }
 
     const { error } = await supabase.from('submissions').upsert(
@@ -87,9 +89,8 @@ export default function EventDetail() {
   }
 
   async function download(sub) {
-    const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(sub.storage_path, 120, { download: sub.file_name })
-    if (error) return toast.error(`Could not download: ${error.message}`)
-    window.location.assign(data.signedUrl)
+    try { await downloadFile(BUCKET, sub.storage_path, sub.file_name) }
+    catch (e) { toast.error(`Could not download: ${e.message}`) }
   }
 
   async function removeSub(sub, own) {
@@ -117,13 +118,13 @@ export default function EventDetail() {
     const { error } = await supabase.from('events').delete().eq('id', id)
     if (error) return toast.error(error.message)
     toast.success('Event deleted.')
-    navigate('/')
+    navigate(event.course_id ? `/resources/${event.course_id}` : '/events')
   }
 
   if (event === undefined) return <Spinner label="Loading event…" />
   if (event === null) {
     return (
-      <EmptyState title="Event not found" action={<Link to="/" className="text-sm font-medium text-signal-dark underline">Back to events</Link>}>
+      <EmptyState title="Event not found" action={<Link to="/events" className="text-sm font-medium text-signal-dark underline">Back to events</Link>}>
         It may have been deleted by your CR.
       </EmptyState>
     )
@@ -132,7 +133,7 @@ export default function EventDetail() {
   return (
     <div className="space-y-8">
       <div>
-        <Link to="/" className="mb-3 inline-flex items-center gap-1 text-sm text-ink-soft hover:text-ink"><ArrowLeft size={16} />All events</Link>
+        <Link to={event.course_id ? `/resources/${event.course_id}` : '/events'} className="mb-3 inline-flex items-center gap-1 text-sm text-ink-soft hover:text-ink"><ArrowLeft size={16} />{event.course_id ? 'Back to course' : 'All events'}</Link>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-3">
@@ -154,8 +155,8 @@ export default function EventDetail() {
 
       {/* Your upload */}
       <section aria-labelledby="your-file">
-        <h2 id="your-file" className="mb-3 font-display text-xl font-bold">Your presentation</h2>
-        <input ref={fileInput} type="file" hidden accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation"
+        <h2 id="your-file" className="mb-3 font-display text-xl font-bold">{event.kind === 'presentation' ? 'Your presentation' : 'Your submission'}</h2>
+        <input ref={fileInput} type="file" hidden
           onChange={e => { upload(e.target.files[0]); e.target.value = '' }} />
 
         {mine && (
@@ -166,6 +167,7 @@ export default function EventDetail() {
               <p className="text-sm text-ink-soft">{fmtSize(mine.file_size)} · uploaded {fmtDateTime(mine.uploaded_at)}</p>
             </div>
             <div className="flex gap-2">
+              {canPreview(mine.file_name) && <Button variant="secondary" onClick={() => setViewing(mine)}><Eye size={16} />View</Button>}
               <Button variant="secondary" onClick={() => download(mine)}><Download size={16} />Download</Button>
               {!state.closed && <Button variant="danger" onClick={() => removeSub(mine, true)}><Trash2 size={16} />Remove</Button>}
             </div>
@@ -184,8 +186,8 @@ export default function EventDetail() {
             className={`rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors ${dragging ? 'border-signal bg-signal-tint' : 'border-line bg-white'}`}
           >
             <CloudUpload size={30} className="mx-auto text-signal" />
-            <p className="mt-2 font-medium">{mine ? 'Upload a new version' : 'Drop your .pptx here'}</p>
-            <p className="text-sm text-ink-soft">PowerPoint files only, up to {fmtSize(MAX_FILE_SIZE)}.{mine && ' The new file replaces your current one.'}</p>
+            <p className="mt-2 font-medium">{mine ? 'Upload a new version' : 'Drop your file here'}</p>
+            <p className="text-sm text-ink-soft">Any file type, up to {fmtSize(MAX_FILE_SIZE)}.{mine && ' The new file replaces your current one.'}</p>
             <Button variant="signal" className="mt-4" busy={uploading} onClick={() => fileInput.current.click()}>
               {mine ? <><RefreshCw size={16} />Replace file</> : <><CloudUpload size={16} />Choose file</>}
             </Button>
@@ -198,7 +200,7 @@ export default function EventDetail() {
       {isCR && (
       <section aria-labelledby="all-files">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <h2 id="all-files" className="font-display text-xl font-bold">Submitted presentations <span className="text-ink-soft">({subs.length})</span></h2>
+          <h2 id="all-files" className="font-display text-xl font-bold">Submitted files <span className="text-ink-soft">({subs.length})</span></h2>
           {subs.length > 0 && <input className={`${inputClass} max-w-60`} placeholder="Search name, ID or file" value={query} onChange={e => setQuery(e.target.value)} aria-label="Search submissions" />}
         </div>
 
@@ -206,7 +208,7 @@ export default function EventDetail() {
           <EmptyState title="Nothing uploaded yet">Files appear here as soon as members upload them.</EmptyState>
         ) : (
           <div className="overflow-x-auto rounded-xl border border-line bg-white">
-            <table className="w-full min-w-[640px] text-left text-sm">
+            <table className="w-full min-w-160 text-left text-sm">
               <thead className="border-b border-line bg-paper text-ink-soft">
                 <tr>
                   <th className="px-4 py-3 font-medium">Member</th>
@@ -228,8 +230,9 @@ export default function EventDetail() {
                       <td className="px-4 py-3 text-ink-soft">{fmtDateTime(s.uploaded_at)}</td>
                       <td className="px-4 py-3">
                         <div className="flex justify-end gap-1">
-                          <Button variant="ghost" className="!px-3 !py-1.5" onClick={() => download(s)} aria-label={`Download ${s.file_name}`}><Download size={16} />Download</Button>
-                          {isCR && <Button variant="ghost" className="!px-2 !py-1.5 text-danger" onClick={() => removeSub(s, false)} aria-label="Remove file"><Trash2 size={16} /></Button>}
+                          {canPreview(s.file_name) && <Button variant="ghost" className="px-3! py-1.5!" onClick={() => setViewing(s)} aria-label={`View ${s.file_name}`}><Eye size={16} />View</Button>}
+                          <Button variant="ghost" className="px-3! py-1.5!" onClick={() => download(s)} aria-label={`Download ${s.file_name}`}><Download size={16} />Download</Button>
+                          {isCR && <Button variant="ghost" className="px-2! py-1.5! text-danger" onClick={() => removeSub(s, false)} aria-label="Remove file"><Trash2 size={16} /></Button>}
                         </div>
                       </td>
                     </tr>
@@ -256,6 +259,7 @@ export default function EventDetail() {
         </section>
       )}
 
+      {viewing && <FileViewer bucket={BUCKET} path={viewing.storage_path} name={viewing.file_name} onClose={() => setViewing(null)} />}
       {editing && <EventForm event={event} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); load() }} />}
     </div>
   )

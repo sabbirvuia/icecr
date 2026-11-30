@@ -70,8 +70,8 @@ export default function Login() {
             <img src={ICE_LOGO} alt="ICE Department logo" className="h-full w-full object-contain" />
           </div>
           <div>
-            <p className="font-display text-xl font-bold tracking-tight">ICE Presentation Hub</p>
-            <p className="mt-1 text-xs tracking-[0.16em] text-white/55">DEPARTMENTAL PRESENTATION PORTAL</p>
+            <p className="font-display text-xl font-bold tracking-tight">ICE CR Hub</p>
+            <p className="mt-1 text-xs tracking-[0.16em] text-white/55">DEPARTMENTAL <BATCH></BATCH> PORTAL</p>
           </div>
         </div>
 

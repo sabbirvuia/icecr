@@ -17,7 +17,7 @@ export default function Events() {
 
   const load = useCallback(async () => {
     const [ev, sb, pr] = await Promise.all([
-      supabase.from('events').select('*').order('created_at', { ascending: false }),
+      supabase.from('events').select('*').eq('kind', 'presentation').order('created_at', { ascending: false }),
       supabase.from('submissions').select('event_id, member_id'),
       supabase.from('profiles').select('id').eq('role', 'member'),
     ])
@@ -45,7 +45,7 @@ export default function Events() {
     <div>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-3xl font-bold">Events</h1>
+          <h1 className="font-display text-3xl font-bold">Presentation events</h1>
           <p className="mt-1 text-ink-soft">{isCR ? 'Create an event, then members upload their PPTX to it.' : 'Open an event to upload your presentation.'}</p>
         </div>
         {isCR && <Button variant="signal" onClick={() => setCreating(true)}><Plus size={18} />New event</Button>}
