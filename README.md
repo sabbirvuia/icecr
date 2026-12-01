@@ -7,15 +7,15 @@ CR logs in, creates member accounts and events. Members log in and upload a `.pp
 **Stack:** Vite + React + Tailwind · Supabase (Auth, Postgres, Storage) · Vercel (hosting + one serverless function)
 
 ## Roles
-| | CR | Member |
-|---|---|---|
-| Sign in | yes | yes |
-| Create / edit / close / delete events | yes | no |
-| Create members, reset passwords, make another CR, delete members | yes | no |
-| Upload or replace own `.pptx` (while event is open) | yes | yes |
-| Download everyone's files | yes | yes |
-| Remove anyone's file, see who has not submitted | yes | no |
+| | Main CR | Co-CR | Member |
+|---|---|---|---|
+| Sign in | yes | yes | yes |
+| Schedule, routine, courses, materials, semesters | create / edit / delete | create / edit / delete | view |
+| Events, assignments, lab reports | create / edit / close / delete | create / edit / close / delete | upload their own file |
+| See every submission, who has not submitted, download all | yes | yes | no (own file only) |
+| **Members page** (create logins, edit, reset password, change roles, delete) | **yes** | **no** | no |
 
+Everything is done from the website. The only time you need the Supabase dashboard is the very first setup (running the SQL files and making the first main CR).
 There is no public sign-up. Every login is created by a CR.
 
 ## Pages
@@ -38,12 +38,14 @@ src/lib/              supabase client, formatting helpers
 src/components/       ... Materials, CourseTasks, ScheduleList/Form, FileViewer (PDF reader)
 supabase/schema.sql   v2: profiles, events, submissions, security, presentations bucket
 supabase/schema-v3.sql  v3: batches, courses, materials, schedule, routine, course-files bucket
+supabase/schema-v4.sql  v4: Co-CR role
 ```
 
 ## 1. Supabase
 1. **SQL Editor** → paste all of `supabase/schema.sql` → Run.
    - If your project still has the v1 tables (batches, teams, ...), the script turns your existing CR accounts into CRs and then **deletes the v1 tables and their data** (old events, teams, submissions). Auth users are kept.
 1b. **Then run `supabase/schema-v3.sql`** the same way (it is additive, nothing is deleted). It adds batches, semesters/courses, materials, schedule and routine, and a private `course-files` bucket. It also lifts the PPTX-only limit: assignments and lab reports accept any file type except executables (`.exe`, `.bat`, `.sh`, ...), enforced by the database.
+1c. **Then run `supabase/schema-v4.sql`** (adds the Co-CR role).
 2. **Authentication → Sign In / Providers → Email**: turn **off** "Allow new users to sign up" and **off** "Confirm email".
 3. Make sure you have a CR. If the script did not find one, run:
    ```sql

@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-ink: #10243f;
+  --color-ink-soft: #46586f;
+  --color-paper: #f4f6f9;
+  --color-line: #dce1e9;
+  --color-signal: #0e8183;
+  --color-signal-dark: #0a6264;
+  --color-signal-tint: #e3f3f3;
+  --color-amber: #a8620a;
+  --color-amber-tint: #fbf0dc;
+  --color-danger: #b42318;
+  --color-danger-tint: #fdeceb;
+  --color-ok: #17794a;
+  --color-ok-tint: #e1f4ea;
+}
+
+:root { color: var(--color-ink); background: var(--color-paper); font-synthesis: none; }
+body { margin: 0; min-width: 320px; font-family: var(--font-sans); }
+button, input, textarea, select { font: inherit; }
+button:disabled { cursor: not-allowed; opacity: .55; }
+:focus-visible { outline: 2px solid var(--color-signal); outline-offset: 2px; }
+
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.wave-drift { animation: drift 38s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .wave-drift { animation: none; } }

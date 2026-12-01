@@ -23,7 +23,7 @@ export async function requireCR(req) {
 
   const { data: me, error: meError } = await admin.from('profiles').select('role').eq('id', data.user.id).maybeSingle()
   if (meError) return { status: 500, error: `Could not check your role: ${meError.message}` }
-  if (me?.role !== 'cr') return { status: 403, error: 'Only a CR can do this.' }
+  if (me?.role !== 'cr') return { status: 403, error: 'Only the main CR can manage members.' }
 
   return { admin, user: data.user }
 }

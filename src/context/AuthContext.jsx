@@ -41,7 +41,9 @@ export function AuthProvider({ children }) {
     profileError,
     email: session?.user?.email,
     loading,
-    isCR: profile?.role === 'cr',
+    role: profile?.role,
+    isCR: ['cr', 'co_cr'].includes(profile?.role), // main CR or co-CR: all content powers
+    isMainCR: profile?.role === 'cr',          // only the main CR manages members
     signIn: (email, password) => supabase.auth.signInWithPassword({ email: email.trim(), password }),
     signOut: () => supabase.auth.signOut(),
   }

@@ -20,6 +20,7 @@ export default async function handler(req, res) {
     switch (body.action) {
       case 'create': return res.status(200).json(await createMembers(admin, body))
       case 'reset-password': return res.status(200).json(await resetPassword(admin, body))
+      case 'update-member': return res.status(200).json(await updateMember(admin, body))
       case 'set-role': return res.status(200).json(await setRole(admin, user, body))
       case 'delete': return res.status(200).json(await deleteMember(admin, user, body))
       default: return res.status(400).json({ error: 'Unknown action.' })
@@ -35,7 +36,8 @@ function fail(status, message) {
   return e
 }
 
-async function createMembers(admin, { members, defaultPassword }) {
+async function createMembers(admin, { members, defaultPassword, role }) {
+  const newRole = role === 'co_cr' ? 'co_cr' : 'member'
   if (!Array.isArray(members) || members.length === 0) throw fail(400, 'Add at least one member.')
   if (members.length > MAX_PER_REQUEST) throw fail(400, `Send at most ${MAX_PER_REQUEST} members per request.`)
   if (defaultPassword && String(defaultPassword).length < 6) throw fail(400, 'Password must be at least 6 characters.')
@@ -63,6 +65,7 @@ async function createMembers(admin, { members, defaultPassword }) {
         : error.message
       results.push({ full_name, email, ok: false, error: msg })
     } else {
+      if (newRole !== 'member') await admin.from('profiles').update({ role: newRole }).eq('email', email)
       results.push({ full_name, email, student_id, password, ok: true })
     }
   }
@@ -79,7 +82,7 @@ async function resetPassword(admin, { userId, password }) {
 }
 
 async function setRole(admin, me, { userId, role }) {
-  if (!userId || !['cr', 'member'].includes(role)) throw fail(400, 'Invalid request.')
+  if (!userId || !['cr', 'co_cr', 'member'].includes(role)) throw fail(400, 'Invalid request.')
   if (userId === me.id) throw fail(400, 'You cannot change your own role.')
   const { error } = await admin.from('profiles').update({ role }).eq('id', userId)
   if (error) throw fail(400, error.message)
@@ -97,5 +100,26 @@ async function deleteMember(admin, me, { userId }) {
 
   const { error } = await admin.auth.admin.deleteUser(userId)
   if (error) throw fail(400, error.message)
+  return { ok: true }
+}
+
+async function updateMember(admin, { userId, full_name, student_id, email }) {
+  const name = String(full_name || '').trim()
+  if (!userId || !name) throw fail(400, 'A name is required.')
+  const sid = String(student_id || '').trim()
+
+  const { data: cur } = await admin.from('profiles').select('email').eq('id', userId).maybeSingle()
+  if (!cur) throw fail(404, 'Member not found.')
+  const newEmail = email ? String(email).trim().toLowerCase() : cur.email
+  if (!EMAIL_RE.test(newEmail)) throw fail(400, 'That student ID is not valid.')
+
+  // The login email follows the student ID, so keep Auth and the profile in sync.
+  const { error } = await admin.auth.admin.updateUserById(userId, {
+    email: newEmail, email_confirm: true, user_metadata: { full_name: name, student_id: sid },
+  })
+  if (error) throw fail(400, /already|registered|exists/i.test(error.message) ? 'That student ID is already used by another account.' : error.message)
+
+  const { error: dbError } = await admin.from('profiles').update({ full_name: name, student_id: sid || null, email: newEmail }).eq('id', userId)
+  if (dbError) throw fail(400, dbError.message)
   return { ok: true }
 }

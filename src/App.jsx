@@ -12,7 +12,7 @@ import EventDetail from './pages/EventDetail'
 import Members from './pages/Members'
 
 export default function App() {
-  const { session, profile, profileError, email, loading, isCR, signOut } = useAuth()
+  const { session, profile, profileError, email, loading, isMainCR, signOut } = useAuth()
 
   if (!isSupabaseConfigured) {
     return (
@@ -49,7 +49,7 @@ export default function App() {
         <Route path="resources/:courseId" element={<Course />} />
         <Route path="events" element={<Events />} />
         <Route path="events/:id" element={<EventDetail />} />
-        <Route path="members" element={isCR ? <Members /> : <Navigate to="/" replace />} />
+        <Route path="members" element={isMainCR ? <Members /> : <Navigate to="/" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

@@ -11,14 +11,14 @@ create table if not exists public.profiles (
   full_name   text not null,
   student_id  text,
   email       text,
-  role        text not null default 'member' check (role in ('cr','member')),
+  role        text not null default 'member' check (role in ('cr','co_cr','member')),
   created_at  timestamptz not null default now()
 );
 alter table public.profiles add column if not exists email text;
 alter table public.profiles add column if not exists role  text not null default 'member';
 alter table public.profiles drop constraint if exists profiles_student_id_key;
 alter table public.profiles drop constraint if exists profiles_role_check;
-alter table public.profiles add constraint profiles_role_check check (role in ('cr','member'));
+alter table public.profiles add constraint profiles_role_check check (role in ('cr','co_cr','member'));
 
 -- 2. MIGRATE FROM v1 (only runs if the old tables exist) -------------------
 do $$
@@ -90,7 +90,7 @@ create index if not exists idx_submissions_event on public.submissions(event_id)
 create or replace function public.is_cr() returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.profiles
-                 where id = (select auth.uid()) and role = 'cr');
+                 where id = (select auth.uid()) and role in ('cr','co_cr'));   -- main CR and co-CR
 $$;
 
 create or replace function public.event_accepts_uploads(target_event uuid) returns boolean

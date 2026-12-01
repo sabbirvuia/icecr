@@ -174,7 +174,7 @@ export default function Schedule() {
             <h2 className="font-display text-xl font-bold">{month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</h2>
             <div className="flex gap-1">
               <button onClick={() => setMonth(m => new Date(m.getFullYear(), m.getMonth() - 1, 1))} className="rounded-lg border border-line bg-white p-2 hover:bg-paper" aria-label="Previous month"><ChevronLeft size={18} /></button>
-              <Button variant="secondary" className="py-2!" onClick={() => { const d = new Date(); setMonth(new Date(d.getFullYear(), d.getMonth(), 1)); setPicked(dayKey(d)) }}>Today</Button>
+              <Button variant="secondary" className="!py-2" onClick={() => { const d = new Date(); setMonth(new Date(d.getFullYear(), d.getMonth(), 1)); setPicked(dayKey(d)) }}>Today</Button>
               <button onClick={() => setMonth(m => new Date(m.getFullYear(), m.getMonth() + 1, 1))} className="rounded-lg border border-line bg-white p-2 hover:bg-paper" aria-label="Next month"><ChevronRight size={18} /></button>
             </div>
           </div>

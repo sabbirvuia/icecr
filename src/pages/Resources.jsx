@@ -46,9 +46,9 @@ export default function Resources() {
   }, [toast])
   useEffect(() => { load() }, [load])
 
-  async function nextSemester() {
-    const n = batch.current_semester + 1
-    if (!window.confirm(`Start Semester ${n}? Semester ${batch.current_semester} stays available in the archive.`)) return
+  async function setCurrent(n) {
+    if (n === batch.current_semester) return
+    if (!window.confirm(`Make Semester ${n} the current semester? All other semesters stay available in the archive.`)) return
     const { error } = await supabase.from('batches').update({ current_semester: n }).eq('id', batch.id)
     if (error) return toast.error(error.message)
     toast.success(`Semester ${n} is now current.`)
@@ -73,7 +73,11 @@ export default function Resources() {
         </div>
         {isCR && (
           <div className="flex flex-wrap gap-2">
-            {current < 12 && <Button variant="secondary" onClick={nextSemester}><StepForward size={16} />Start semester {current + 1}</Button>}
+            <select aria-label="Set current semester" value={current} onChange={e => setCurrent(Number(e.target.value))}
+              className="rounded-lg border border-line bg-white px-3 py-2.5 text-sm">
+              {Array.from({ length: 12 }, (_, i) => i + 1).map(n => <option key={n} value={n}>Current: Sem {n}</option>)}
+            </select>
+            {current < 12 && <Button variant="secondary" onClick={() => setCurrent(current + 1)}><StepForward size={16} />Start semester {current + 1}</Button>}
             <Button variant="signal" onClick={() => setAdding(true)}><Plus size={18} />Add course</Button>
           </div>
         )}
