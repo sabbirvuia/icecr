@@ -208,7 +208,7 @@ export default function EventDetail() {
           <EmptyState title="Nothing uploaded yet">Files appear here as soon as members upload them.</EmptyState>
         ) : (
           <div className="overflow-x-auto rounded-xl border border-line bg-white">
-            <table className="w-full min-w-[640px] text-left text-sm">
+            <table className="w-full min-w-160 text-left text-sm">
               <thead className="border-b border-line bg-paper text-ink-soft">
                 <tr>
                   <th className="px-4 py-3 font-medium">Member</th>
@@ -230,9 +230,9 @@ export default function EventDetail() {
                       <td className="px-4 py-3 text-ink-soft">{fmtDateTime(s.uploaded_at)}</td>
                       <td className="px-4 py-3">
                         <div className="flex justify-end gap-1">
-                          {canPreview(s.file_name) && <Button variant="ghost" className="!px-3 !py-1.5" onClick={() => setViewing(s)} aria-label={`View ${s.file_name}`}><Eye size={16} />View</Button>}
-                          <Button variant="ghost" className="!px-3 !py-1.5" onClick={() => download(s)} aria-label={`Download ${s.file_name}`}><Download size={16} />Download</Button>
-                          {isCR && <Button variant="ghost" className="!px-2 !py-1.5 text-danger" onClick={() => removeSub(s, false)} aria-label="Remove file"><Trash2 size={16} /></Button>}
+                          {canPreview(s.file_name) && <Button variant="ghost" className="px-3! py-1.5!" onClick={() => setViewing(s)} aria-label={`View ${s.file_name}`}><Eye size={16} />View</Button>}
+                          <Button variant="ghost" className="px-3! py-1.5!" onClick={() => download(s)} aria-label={`Download ${s.file_name}`}><Download size={16} />Download</Button>
+                          {isCR && <Button variant="ghost" className="px-2! py-1.5! text-danger" onClick={() => removeSub(s, false)} aria-label="Remove file"><Trash2 size={16} /></Button>}
                         </div>
                       </td>
                     </tr>

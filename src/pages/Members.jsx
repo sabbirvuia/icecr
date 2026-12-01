@@ -74,24 +74,24 @@ export default function Members() {
           <h1 className="font-display text-3xl font-black tracking-tight text-blue-950 sm:text-4xl">Members</h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-ink-soft">Manage your batch community, account access and member roles from one place.</p>
         </div>
-        <Button variant="signal" onClick={() => setAdding(true)} className="!rounded-xl !px-5 !py-3"><UserPlus size={18} />Add members</Button>
+        <Button variant="signal" onClick={() => setAdding(true)} className="rounded-xl! px-5! py-3!"><UserPlus size={18} />Add members</Button>
       </div>
 
       {members && members.length > 0 && (
         <div className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <div className="flex items-center gap-4 rounded-2xl border border-blue-100 bg-gradient-to-br from-white to-blue-50 p-4 shadow-sm">
+          <div className="flex items-center gap-4 rounded-2xl border border-blue-100 bg-linear-to-br from-white to-blue-50 p-4 shadow-sm">
             <div className="grid size-12 place-items-center rounded-xl bg-blue-100 text-blue-700"><UsersRound size={23} /></div>
             <div><p className="text-2xl font-black text-blue-950">{members.length}</p><p className="text-xs font-semibold text-slate-500">Total members</p></div>
           </div>
-          <div className="flex items-center gap-4 rounded-2xl border border-teal-100 bg-gradient-to-br from-white to-teal-50 p-4 shadow-sm">
+          <div className="flex items-center gap-4 rounded-2xl border border-teal-100 bg-linear-to-br from-white to-teal-50 p-4 shadow-sm">
             <div className="grid size-12 place-items-center rounded-xl bg-teal-100 text-teal-700"><Crown size={23} /></div>
             <div><p className="text-2xl font-black text-blue-950">{members.filter(m => m.role === 'cr').length}</p><p className="text-xs font-semibold text-slate-500">Main CR</p></div>
           </div>
-          <div className="flex items-center gap-4 rounded-2xl border border-violet-100 bg-gradient-to-br from-white to-violet-50 p-4 shadow-sm">
+          <div className="flex items-center gap-4 rounded-2xl border border-violet-100 bg-linear-to-br from-white to-violet-50 p-4 shadow-sm">
             <div className="grid size-12 place-items-center rounded-xl bg-violet-100 text-violet-700"><ShieldCheck size={23} /></div>
             <div><p className="text-2xl font-black text-blue-950">{members.filter(m => m.role === 'co_cr').length}</p><p className="text-xs font-semibold text-slate-500">Co-CRs</p></div>
           </div>
-          <div className="flex items-center gap-4 rounded-2xl border border-orange-100 bg-gradient-to-br from-white to-orange-50 p-4 shadow-sm">
+          <div className="flex items-center gap-4 rounded-2xl border border-orange-100 bg-linear-to-br from-white to-orange-50 p-4 shadow-sm">
             <div className="grid size-12 place-items-center rounded-xl bg-orange-100 text-orange-600"><UsersRound size={23} /></div>
             <div><p className="text-2xl font-black text-blue-950">{members.filter(m => m.role === 'member').length}</p><p className="text-xs font-semibold text-slate-500">Students</p></div>
           </div>
@@ -105,12 +105,12 @@ export default function Members() {
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blue-100 bg-white p-3 shadow-sm">
             <div className="relative w-full max-w-md">
               <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input className={`${inputClass} !pl-10 !shadow-none`} placeholder="Search by name, email or student ID..." value={query} onChange={e => setQuery(e.target.value)} aria-label="Search members" />
+              <input className={`${inputClass} pl-10! shadow-none!`} placeholder="Search by name, email or student ID..." value={query} onChange={e => setQuery(e.target.value)} aria-label="Search members" />
             </div>
             <p className="px-2 text-xs font-semibold text-slate-500">Showing {shown.length} of {members.length} members</p>
           </div>
           <div className="overflow-x-auto rounded-2xl border border-blue-100 bg-white shadow-sm">
-            <table className="w-full min-w-[760px] text-left text-sm">
+            <table className="w-full min-w-190 text-left text-sm">
               <thead className="border-b border-blue-100 bg-blue-50/80 text-blue-900">
                 <tr><th className="px-4 py-3 font-medium">Name</th><th className="px-4 py-3 font-medium">Student ID</th><th className="px-4 py-3 font-medium">Role</th><th className="px-4 py-3 font-medium">Added</th><th className="px-4 py-3" /></tr>
               </thead>
@@ -132,9 +132,9 @@ export default function Members() {
                       <td className="px-4 py-3 text-ink-soft">{fmtDate(m.created_at)}</td>
                       <td className="px-4 py-3">
                         <div className="flex justify-end gap-1">
-                          <Button variant="ghost" className="!px-2 !py-1.5" onClick={() => setEditing(m)} title="Edit name / student ID" aria-label={`Edit ${m.full_name}`}><Pencil size={16} /></Button>
-                          <Button variant="ghost" className="!px-2 !py-1.5" onClick={() => resetPassword(m)} title="Reset password" aria-label={`Reset password for ${m.full_name}`}><KeyRound size={16} /></Button>
-                          {!self && <Button variant="ghost" className="!px-2 !py-1.5 text-danger" onClick={() => remove(m)} title="Delete" aria-label={`Delete ${m.full_name}`}><Trash2 size={16} /></Button>}
+                          <Button variant="ghost" className="px-2! py-1.5!" onClick={() => setEditing(m)} title="Edit name / student ID" aria-label={`Edit ${m.full_name}`}><Pencil size={16} /></Button>
+                          <Button variant="ghost" className="px-2! py-1.5!" onClick={() => resetPassword(m)} title="Reset password" aria-label={`Reset password for ${m.full_name}`}><KeyRound size={16} /></Button>
+                          {!self && <Button variant="ghost" className="px-2! py-1.5! text-danger" onClick={() => remove(m)} title="Delete" aria-label={`Delete ${m.full_name}`}><Trash2 size={16} /></Button>}
                         </div>
                       </td>
                     </tr>

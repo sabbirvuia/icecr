@@ -14,7 +14,7 @@ import { idToEmail } from '../lib/config'
 function Logo({ light = false }) {
   return (
     <div className="flex items-center gap-3">
-      <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-700 to-teal-400 shadow-lg">
+      <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-linear-to-br from-blue-700 to-teal-400 shadow-lg">
         <GraduationCap className="h-7 w-7 text-white" />
       </div>
       <div>
@@ -156,7 +156,7 @@ export default function Login() {
             <div className="mt-8 flex flex-wrap gap-3">
               <a
                 href="#login"
-                className="rounded-xl bg-gradient-to-r from-blue-700 to-teal-500 px-6 py-3.5 font-bold text-white shadow-lg shadow-blue-200 transition hover:-translate-y-1"
+                className="rounded-xl bg-linear-to-r from-blue-700 to-teal-500 px-6 py-3.5 font-bold text-white shadow-lg shadow-blue-200 transition hover:-translate-y-1"
               >
                 Get Started <ArrowRight className="ml-2 inline" size={17} />
               </a>
@@ -191,9 +191,9 @@ export default function Login() {
 
           {/* Login card */}
           <div id="login" className="relative mx-auto w-full max-w-md">
-            <div className="absolute -inset-3 rounded-[2rem] bg-gradient-to-br from-blue-300/50 to-teal-200/50 blur-xl" />
+            <div className="absolute -inset-3 rounded-4xl bg-linear-to-br from-blue-300/50 to-teal-200/50 blur-xl" />
 
-            <div className="relative rounded-[2rem] border border-white bg-white/95 p-7 shadow-2xl shadow-blue-200/60 sm:p-9">
+            <div className="relative rounded-4xl border border-white bg-white/95 p-7 shadow-2xl shadow-blue-200/60 sm:p-9">
 
               <div className="mb-7 flex justify-center">
                 <Logo />
@@ -263,7 +263,7 @@ export default function Login() {
                 <button
                   type="submit"
                   disabled={busy}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-700 via-blue-600 to-teal-500 py-4 font-bold text-white shadow-lg shadow-blue-200 transition hover:-translate-y-0.5 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-linear-to-r from-blue-700 via-blue-600 to-teal-500 py-4 font-bold text-white shadow-lg shadow-blue-200 transition hover:-translate-y-0.5 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {busy ? 'Signing in...' : 'Sign In'}
                   {!busy && <ArrowRight size={18} />}
@@ -333,7 +333,7 @@ export default function Login() {
       </section>
 
       {/* About */}
-      <section id="about" className="bg-gradient-to-br from-blue-950 via-blue-900 to-teal-900 px-5 py-16 text-white">
+      <section id="about" className="bg-linear-to-br from-blue-950 via-blue-900 to-teal-900 px-5 py-16 text-white">
         <div className="mx-auto grid max-w-7xl items-center gap-10 md:grid-cols-2">
           <div>
             <p className="text-xs font-black uppercase tracking-[3px] text-teal-300">
