@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Copy, Download, KeyRound, Pencil, Trash2, UserPlus } from 'lucide-react'
+import { Copy, Download, KeyRound, Pencil, Trash2, UserPlus, UsersRound, Crown, ShieldCheck, Search } from 'lucide-react'
 import { membersApi, supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { fmtDate } from '../lib/format'
@@ -66,29 +66,59 @@ export default function Members() {
 
   return (
     <div>
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+      <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold">Members</h1>
-          <p className="mt-1 text-ink-soft">Create logins, edit details, reset passwords and choose who is a Co-CR. Only the main CR sees this page.</p>
+          <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-teal-100 bg-teal-50 px-3 py-1 text-xs font-bold text-teal-700">
+            <span className="size-2 rounded-full bg-teal-500" /> Batch administration
+          </div>
+          <h1 className="font-display text-3xl font-black tracking-tight text-blue-950 sm:text-4xl">Members</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-ink-soft">Manage your batch community, account access and member roles from one place.</p>
         </div>
-        <Button variant="signal" onClick={() => setAdding(true)}><UserPlus size={18} />Add members</Button>
+        <Button variant="signal" onClick={() => setAdding(true)} className="!rounded-xl !px-5 !py-3"><UserPlus size={18} />Add members</Button>
       </div>
+
+      {members && members.length > 0 && (
+        <div className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="flex items-center gap-4 rounded-2xl border border-blue-100 bg-gradient-to-br from-white to-blue-50 p-4 shadow-sm">
+            <div className="grid size-12 place-items-center rounded-xl bg-blue-100 text-blue-700"><UsersRound size={23} /></div>
+            <div><p className="text-2xl font-black text-blue-950">{members.length}</p><p className="text-xs font-semibold text-slate-500">Total members</p></div>
+          </div>
+          <div className="flex items-center gap-4 rounded-2xl border border-teal-100 bg-gradient-to-br from-white to-teal-50 p-4 shadow-sm">
+            <div className="grid size-12 place-items-center rounded-xl bg-teal-100 text-teal-700"><Crown size={23} /></div>
+            <div><p className="text-2xl font-black text-blue-950">{members.filter(m => m.role === 'cr').length}</p><p className="text-xs font-semibold text-slate-500">Main CR</p></div>
+          </div>
+          <div className="flex items-center gap-4 rounded-2xl border border-violet-100 bg-gradient-to-br from-white to-violet-50 p-4 shadow-sm">
+            <div className="grid size-12 place-items-center rounded-xl bg-violet-100 text-violet-700"><ShieldCheck size={23} /></div>
+            <div><p className="text-2xl font-black text-blue-950">{members.filter(m => m.role === 'co_cr').length}</p><p className="text-xs font-semibold text-slate-500">Co-CRs</p></div>
+          </div>
+          <div className="flex items-center gap-4 rounded-2xl border border-orange-100 bg-gradient-to-br from-white to-orange-50 p-4 shadow-sm">
+            <div className="grid size-12 place-items-center rounded-xl bg-orange-100 text-orange-600"><UsersRound size={23} /></div>
+            <div><p className="text-2xl font-black text-blue-950">{members.filter(m => m.role === 'member').length}</p><p className="text-xs font-semibold text-slate-500">Students</p></div>
+          </div>
+        </div>
+      )}
 
       {members === null ? <Spinner label="Loading members…" /> : members.length === 0 ? (
         <EmptyState title="No members yet" />
       ) : (
         <>
-          <input className={`${inputClass} mb-3 max-w-xs`} placeholder="Search name or student ID" value={query} onChange={e => setQuery(e.target.value)} aria-label="Search members" />
-          <div className="overflow-x-auto rounded-xl border border-line bg-white">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blue-100 bg-white p-3 shadow-sm">
+            <div className="relative w-full max-w-md">
+              <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input className={`${inputClass} !pl-10 !shadow-none`} placeholder="Search by name, email or student ID..." value={query} onChange={e => setQuery(e.target.value)} aria-label="Search members" />
+            </div>
+            <p className="px-2 text-xs font-semibold text-slate-500">Showing {shown.length} of {members.length} members</p>
+          </div>
+          <div className="overflow-x-auto rounded-2xl border border-blue-100 bg-white shadow-sm">
             <table className="w-full min-w-[760px] text-left text-sm">
-              <thead className="border-b border-line bg-paper text-ink-soft">
+              <thead className="border-b border-blue-100 bg-blue-50/80 text-blue-900">
                 <tr><th className="px-4 py-3 font-medium">Name</th><th className="px-4 py-3 font-medium">Student ID</th><th className="px-4 py-3 font-medium">Role</th><th className="px-4 py-3 font-medium">Added</th><th className="px-4 py-3" /></tr>
               </thead>
               <tbody className="divide-y divide-line">
                 {shown.map(m => {
                   const self = m.id === session.user.id
                   return (
-                    <tr key={m.id}>
+                    <tr key={m.id} className="transition-colors hover:bg-blue-50/50">
                       <td className="px-4 py-3 font-medium">{m.full_name}{self && <span className="ml-2 text-xs text-signal-dark">You</span>}</td>
                       <td className="px-4 py-3 text-ink-soft">{m.student_id || m.email}</td>
                       <td className="px-4 py-3">
@@ -114,7 +144,7 @@ export default function Members() {
               </tbody>
             </table>
           </div>
-          <p className="mt-3 text-xs text-ink-soft">Co-CR can manage schedule, courses, materials, events, assignments and lab reports. Only the main CR can manage members.</p>
+          <p className="mt-4 rounded-xl border border-teal-100 bg-teal-50/70 px-4 py-3 text-xs leading-5 text-teal-900">Co-CRs can manage schedules, courses, materials, events, assignments and lab reports. Only the main CR can manage member accounts and roles.</p>
         </>
       )}
 

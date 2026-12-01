@@ -2,14 +2,14 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { CheckCircle2, Loader2, X, XCircle } from 'lucide-react'
 
 export const inputClass =
-  'w-full rounded-lg border border-line bg-white px-3 py-2.5 text-[15px] text-ink placeholder:text-ink-soft/60 focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/20 disabled:bg-paper'
+  'w-full rounded-xl border border-blue-100 bg-white px-4 py-3 text-[15px] text-ink placeholder:text-ink-soft/60 shadow-sm transition focus:border-signal focus:outline-none focus:ring-4 focus:ring-signal/10 disabled:bg-paper'
 
 const buttonStyles = {
-  primary: 'bg-ink text-white hover:bg-[#1a3558]',
-  signal: 'bg-signal text-white hover:bg-signal-dark',
-  secondary: 'border border-line bg-white text-ink hover:bg-paper',
-  danger: 'border border-danger/30 bg-white text-danger hover:bg-danger-tint',
-  ghost: 'text-ink-soft hover:bg-ink/5',
+  primary: 'bg-gradient-to-r from-blue-800 to-blue-700 text-white shadow-md shadow-blue-900/10 hover:-translate-y-0.5 hover:from-blue-700 hover:to-teal-600',
+  signal: 'bg-gradient-to-r from-blue-700 to-teal-500 text-white shadow-md shadow-teal-900/10 hover:-translate-y-0.5 hover:from-blue-800 hover:to-teal-600',
+  secondary: 'border border-blue-100 bg-white text-ink shadow-sm hover:border-teal-200 hover:bg-teal-50',
+  danger: 'border border-danger/20 bg-white text-danger hover:bg-danger-tint',
+  ghost: 'text-ink-soft hover:bg-blue-50 hover:text-blue-800',
 }
 
 export function Button({ variant = 'primary', busy, className = '', children, ...props }) {
@@ -17,7 +17,7 @@ export function Button({ variant = 'primary', busy, className = '', children, ..
     <button
       {...props}
       disabled={props.disabled || busy}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors ${buttonStyles[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-all ${buttonStyles[variant]} ${className}`}
     >
       {busy && <Loader2 size={16} className="animate-spin" aria-hidden />}
       {children}
@@ -51,7 +51,7 @@ export function Badge({ tone = 'neutral', children }) {
 
 export function EmptyState({ title, children, action }) {
   return (
-    <div className="rounded-xl border border-dashed border-line bg-white px-6 py-12 text-center">
+    <div className="rounded-2xl border border-dashed border-blue-200 bg-white px-6 py-14 text-center shadow-sm">
       <p className="font-display text-lg font-bold">{title}</p>
       {children && <p className="mx-auto mt-1 max-w-md text-sm text-ink-soft">{children}</p>}
       {action && <div className="mt-5">{action}</div>}
@@ -67,7 +67,7 @@ export function Modal({ title, onClose, children, wide }) {
   }, [onClose])
   return (
     <div className="fixed inset-0 z-40 grid place-items-center overflow-y-auto bg-ink/50 p-4" onMouseDown={e => e.target === e.currentTarget && onClose()}>
-      <div role="dialog" aria-modal="true" aria-label={title} className={`w-full ${wide ? 'max-w-2xl' : 'max-w-lg'} rounded-2xl bg-white p-6 shadow-xl`}>
+      <div role="dialog" aria-modal="true" aria-label={title} className={`w-full ${wide ? 'max-w-2xl' : 'max-w-lg'} rounded-3xl border border-blue-100 bg-white p-6 shadow-2xl shadow-blue-950/15`}>
         <div className="mb-4 flex items-start justify-between gap-4">
           <h2 className="font-display text-xl font-bold">{title}</h2>
           <button onClick={onClose} aria-label="Close" className="rounded-md p-1 text-ink-soft hover:bg-ink/5"><X size={20} /></button>
