@@ -14,6 +14,7 @@ import {
 
 import { useAuth } from '../context/AuthContext'
 import { initials } from '../lib/format'
+import InstallPWA from './InstallPWA'
 
 const links = [
   { to: '/', label: 'Schedule', icon: CalendarDays, end: true },
@@ -295,6 +296,7 @@ export default function Layout() {
             </p>
 
             <div className="flex flex-wrap items-center gap-4">
+              <InstallPWA />
               <a
                 href="https://wa.me/8801302995368"
                 target="_blank"

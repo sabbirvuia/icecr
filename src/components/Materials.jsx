@@ -18,8 +18,8 @@ function FileRow({ file, isCR, onView, onRemove }) {
         <p className="truncate text-sm font-medium">{file.file_name}</p>
         <p className="text-xs text-ink-soft">{fmtSize(file.file_size)}</p>
       </div>
-      {canPreview(file.file_name) && <Button variant="secondary" className="!px-3 !py-1.5" onClick={() => onView(file)}><Eye size={15} />View</Button>}
-      <Button variant="secondary" className="!px-3 !py-1.5" onClick={() => downloadFile(CB, file.storage_path, file.file_name).catch(e => toast.error(e.message))} aria-label={`Download ${file.file_name}`}><Download size={15} /><span className="hidden sm:inline">Download</span></Button>
+      {canPreview(file.file_name) && <Button variant="secondary" className="px-3! py-1.5!" onClick={() => onView(file)}><Eye size={15} />View</Button>}
+      <Button variant="secondary" className="px-3! py-1.5!" onClick={() => downloadFile(CB, file.storage_path, file.file_name).catch(e => toast.error(e.message))} aria-label={`Download ${file.file_name}`}><Download size={15} /><span className="hidden sm:inline">Download</span></Button>
       {isCR && <button onClick={() => onRemove(file)} className="rounded-md p-1.5 text-danger hover:bg-danger-tint" aria-label={`Remove ${file.file_name}`}><X size={16} /></button>}
     </li>
   )

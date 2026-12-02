@@ -20,7 +20,7 @@ function MonthGrid({ month, entries, picked, onPick }) {
 
   return (
     <div className="rounded-xl border border-line bg-white p-3">
-      <div className="mb-1 grid grid-cols-7 text-center text-xs font-medium text-ink-soft">
+      <div className="mb-3 grid grid-cols-7 text-center text-xs font-medium text-ink-soft">
         {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => <div key={i} className="py-1">{d}</div>)}
       </div>
       <div className="grid grid-cols-7 gap-1">
@@ -42,34 +42,192 @@ function MonthGrid({ month, entries, picked, onPick }) {
   )
 }
 
+
 function Routine({ slots, courseById, isCR, onDelete }) {
   const byDay = {}
-  for (const s of slots) (byDay[s.weekday] ||= []).push(s)
+
+  for (const s of slots) {
+    (byDay[s.weekday] ||= []).push(s)
+  }
+
   const days = WEEK_ORDER.filter(d => byDay[d])
-  if (!days.length) return <EmptyState title="No routine yet">{isCR ? 'Add the weekly class slots for this semester.' : 'Your CR has not added the class routine yet.'}</EmptyState>
+
+  if (!days.length) {
+    return (
+      <EmptyState title="No routine yet">
+        {isCR
+          ? 'Add the weekly class slots for this semester.'
+          : 'Your CR has not added the class routine yet.'}
+      </EmptyState>
+    )
+  }
+
   const today = new Date().getDay()
+
+  const getDuration = (start, end) => {
+    const toMinutes = time => {
+      const [hours, minutes] = time.split(':').map(Number)
+      return hours * 60 + minutes
+    }
+
+    const minutes = toMinutes(end) - toMinutes(start)
+    const hours = Math.floor(minutes / 60)
+    const remaining = minutes % 60
+
+    if (hours && remaining) return `${hours}h ${remaining}m`
+    if (hours) return `${hours}h`
+    return `${remaining}m`
+  }
+
+  const courseColors = [
+    'bg-blue-50 text-blue-700 ring-blue-200',
+    'bg-violet-50 text-violet-700 ring-violet-200',
+    'bg-emerald-50 text-emerald-700 ring-emerald-200',
+    'bg-amber-50 text-amber-700 ring-amber-200',
+    'bg-rose-50 text-rose-700 ring-rose-200',
+    'bg-cyan-50 text-cyan-700 ring-cyan-200',
+    'bg-indigo-50 text-indigo-700 ring-indigo-200',
+    'bg-orange-50 text-orange-700 ring-orange-200',
+  ]
+
+  const getCourseColor = code => {
+    if (!code) return courseColors[0]
+
+    const hash = [...code].reduce(
+      (total, char) => total + char.charCodeAt(0),
+      0
+    )
+
+    return courseColors[hash % courseColors.length]
+  }
+
   return (
-    <div className="space-y-5">
-      {days.map(d => (
-        <section key={d} aria-label={WEEKDAYS[d]}>
-          <h3 className={`mb-2 text-sm font-semibold ${d === today ? 'text-signal-dark' : 'text-ink-soft'}`}>{WEEKDAYS[d]}{d === today && ' · Today'}</h3>
-          <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
-            {byDay[d].sort((a, b) => a.start_time.localeCompare(b.start_time)).map(s => {
-              const c = courseById[s.course_id]
-              return (
-                <li key={s.id} className="flex items-center gap-4 px-4 py-3">
-                  <div className="w-28 shrink-0 text-sm tabular-nums text-ink-soft">{fmtTime(s.start_time)}<br />{fmtTime(s.end_time)}</div>
-                  <div className="min-w-0 flex-1"><p className="font-medium">{c?.title || 'Course'}</p><p className="text-xs text-ink-soft">{[c?.code, s.room].filter(Boolean).join(' · ')}</p></div>
-                  {isCR && <button onClick={() => onDelete(s)} className="rounded-md p-1.5 text-danger hover:bg-danger-tint" aria-label="Remove class"><Trash2 size={16} /></button>}
-                </li>
-              )
-            })}
-          </ul>
-        </section>
-      ))}
+    <div className="space-y-6">
+      {days.map(d => {
+        const isToday = d === today
+        const daySlots = [...byDay[d]].sort((a, b) =>
+          a.start_time.localeCompare(b.start_time)
+        )
+
+        return (
+          <section key={d} aria-label={WEEKDAYS[d]}>
+            {/* Day heading */}
+            <div className="mb-3 flex items-center justify-between">
+              <h3
+                className={`text-sm font-bold ${
+                  isToday ? 'text-signal-dark' : 'text-ink'
+                }`}
+              >
+                {WEEKDAYS[d]}
+              </h3>
+
+              <div className="flex items-center gap-2">
+                {isToday && (
+                  <span className="rounded-full bg-signal-tint px-2.5 py-1 text-[10px] font-semibold text-signal-dark">
+                    Today
+                  </span>
+                )}
+                <span className="text-xs text-ink-soft">
+                  {daySlots.length} {daySlots.length === 1 ? 'class' : 'classes'}
+                </span>
+              </div>
+            </div>
+
+            {/* Classes */}
+            <div className="space-y-2">
+              {daySlots.map(s => {
+                const c = courseById[s.course_id]
+                const courseCode = c?.code || 'COURSE'
+                const courseTitle = c?.title || 'Course'
+                const duration = getDuration(s.start_time, s.end_time)
+
+                return (
+                  <div
+                    key={s.id}
+                    className="group flex items-center gap-3 rounded-xl border border-line bg-white px-3 py-3 transition-all hover:border-slate-300 hover:shadow-sm sm:gap-4 sm:px-4"
+                  >
+                    {/* Time */}
+                    
+{/* Time */}
+<div className="w-28 shrink-0 space-y-1.5 sm:w-32">
+  <div className="flex items-center gap-1.5">
+    <span className="rounded bg-emerald-50 px-1 py-0.5 text-[9px] font-bold text-emerald-700">
+      IN
+    </span>
+    <span className="text-xs font-semibold tabular-nums text-ink">
+      {fmtTime(s.start_time)}
+    </span>
+  </div>
+
+  <div className="flex items-center gap-1.5">
+    <span className="rounded bg-rose-50 px-1 py-0.5 text-[9px] font-bold text-rose-700">
+      OUT
+    </span>
+    <span className="text-xs font-semibold tabular-nums text-ink">
+      {fmtTime(s.end_time)}
+    </span>
+  </div>
+
+  <span className="inline-block text-[10px] font-medium text-ink-soft">
+    {duration}
+  </span>
+</div>
+
+
+                    {/* Course information */}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        {/* Course code with clickable/hoverable title */}
+                        <details className="group/course relative">
+                          <summary
+                            className={`inline-flex cursor-pointer list-none items-center rounded-md px-2.5 py-1 text-xs font-bold ring-1 ring-inset transition hover:brightness-95 [&::-webkit-details-marker]:hidden ${getCourseColor(courseCode)}`}
+                            title={courseTitle}
+                          >
+                            {courseCode}
+                          </summary>
+
+                          {/* Course title tooltip */}
+                          <div className="absolute bottom-full left-0 z-20 mb-2 hidden min-w-48 max-w-64 rounded-lg border border-line bg-white px-3 py-2 text-xs font-medium text-ink shadow-lg group-hover/course:block group-focus-within/course:block group-open/course:block">
+                            {courseTitle}
+                          </div>
+                        </details>
+
+                        {s.room && (
+                          <span className="truncate text-xs text-ink-soft">
+                            Room {s.room} •
+                          </span>
+                        )}
+                        {s.teacher_ini && (
+                          <span className="truncate text-xs text-ink-soft">
+                            Faculty: {s.teacher_ini}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* CR action */}
+                    {isCR && (
+                      <button
+                        type="button"
+                        onClick={() => onDelete(s)}
+                        className="shrink-0 rounded-lg p-2 text-ink-soft transition hover:bg-danger-tint hover:text-danger"
+                        aria-label={`Remove ${courseCode} class`}
+                        title="Remove class"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          </section>
+        )
+      })}
     </div>
   )
 }
+
 
 export default function Schedule() {
   const { isCR } = useAuth()
@@ -174,7 +332,7 @@ export default function Schedule() {
             <h2 className="font-display text-xl font-bold">{month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</h2>
             <div className="flex gap-1">
               <button onClick={() => setMonth(m => new Date(m.getFullYear(), m.getMonth() - 1, 1))} className="rounded-lg border border-line bg-white p-2 hover:bg-paper" aria-label="Previous month"><ChevronLeft size={18} /></button>
-              <Button variant="secondary" className="!py-2" onClick={() => { const d = new Date(); setMonth(new Date(d.getFullYear(), d.getMonth(), 1)); setPicked(dayKey(d)) }}>Today</Button>
+              <Button variant="secondary" className="py-2!" onClick={() => { const d = new Date(); setMonth(new Date(d.getFullYear(), d.getMonth(), 1)); setPicked(dayKey(d)) }}>Today</Button>
               <button onClick={() => setMonth(m => new Date(m.getFullYear(), m.getMonth() + 1, 1))} className="rounded-lg border border-line bg-white p-2 hover:bg-paper" aria-label="Next month"><ChevronRight size={18} /></button>
             </div>
           </div>
