@@ -1,3 +1,7 @@
+/**
+ * Schedule helpers: item types + colours, date utilities, merging items with event deadlines,
+ * and the WhatsApp share text.
+ */
 export const TYPES = {
   quiz:       { label: 'Quiz',        cls: 'bg-violet-100 text-violet-700', dot: 'bg-violet-500' },
   class_test: { label: 'Class test',  cls: 'bg-violet-100 text-violet-700', dot: 'bg-violet-500' },

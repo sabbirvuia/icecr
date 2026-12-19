@@ -1,3 +1,10 @@
+/**
+ * Server-only helpers: the Supabase admin client and "who is calling?" checks.
+ *
+ * The admin client uses the service-role key, which bypasses RLS. That is why every
+ * route must first call one of the require* functions below, which verify the caller's
+ * login token and role in the database (never anything the browser merely claims).
+ */
 import { createClient } from '@supabase/supabase-js'
 import { randomInt } from 'node:crypto'
 
@@ -10,8 +17,11 @@ export function adminClient() {
   return createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } })
 }
 
-/** Returns { admin, user } for a signed-in CR, or { error, status }. */
-export async function requireCR(req) {
+/**
+ * Verifies the Bearer token and loads the caller's profile.
+ * Returns { admin, user, profile } on success, or { status, error } to send back.
+ */
+export async function requireUser(req) {
   const admin = adminClient()
   if (!admin) return { status: 500, error: 'Server is missing SUPABASE_SERVICE_ROLE_KEY (or the Supabase URL).' }
 
@@ -21,11 +31,28 @@ export async function requireCR(req) {
   const { data, error } = await admin.auth.getUser(token)
   if (error || !data?.user) return { status: 401, error: 'Your session has expired. Sign in again.' }
 
-  const { data: me, error: meError } = await admin.from('profiles').select('role').eq('id', data.user.id).maybeSingle()
-  if (meError) return { status: 500, error: `Could not check your role: ${meError.message}` }
-  if (me?.role !== 'cr') return { status: 403, error: 'Only the main CR can manage members.' }
+  const { data: profile, error: profileError } = await admin
+    .from('profiles').select('role, batch_id').eq('id', data.user.id).maybeSingle()
+  if (profileError) return { status: 500, error: `Could not check your role: ${profileError.message}` }
+  if (!profile) return { status: 403, error: 'Your account has no profile.' }
 
-  return { admin, user: data.user }
+  return { admin, user: data.user, profile }
+}
+
+/** Main CR or Co-CR (everyone who may post content). */
+export async function requireStaff(req) {
+  const ctx = await requireUser(req)
+  if (ctx.error) return ctx
+  if (!['cr', 'co_cr'].includes(ctx.profile.role)) return { status: 403, error: 'Only the CR or a Co-CR can do this.' }
+  return ctx
+}
+
+/** Main CR only (member management). */
+export async function requireCR(req) {
+  const ctx = await requireUser(req)
+  if (ctx.error) return ctx
+  if (ctx.profile.role !== 'cr') return { status: 403, error: 'Only the main CR can manage members.' }
+  return ctx
 }
 
 const CHARS = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789'

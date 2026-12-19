@@ -18,6 +18,23 @@
   --color-ok-tint: #e1f4ea;
 }
 
+/* App shell geometry: one place to change the sidebar width or header height. */
+:root {
+  --shell-sidebar-w: 16.125rem;
+  --shell-header-h: 4rem;
+  /* Space popups must leave free. 0 on phones; Layout adds .has-shell and the lg rule below fills them in. */
+  --shell-left: 0px;
+  --shell-top: 0px;
+}
+@media (min-width: 1024px) {
+  .has-shell { --shell-left: var(--shell-sidebar-w); --shell-top: var(--shell-header-h); }
+}
+
+/* Popup layer: covers only the MAIN area (right of the sidebar, below the header). */
+@layer components {
+  .app-overlay { inset: var(--shell-top) 0 0 var(--shell-left); }
+}
+
 :root {
   color: var(--color-ink);
   background: #f4f7fc;
@@ -40,7 +57,9 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
-main > div { animation: soft-enter .35s ease-out both; }
+/* "backwards" (not "both"): once the animation ends, NO transform is left on the page wrapper.
+   A leftover transform makes `position: fixed` children (popups) relative to the wrapper. */
+main > div { animation: soft-enter .35s ease-out backwards; }
 @media (prefers-reduced-motion: reduce) {
   .wave-drift { animation: none; }
   main > div { animation: none; }

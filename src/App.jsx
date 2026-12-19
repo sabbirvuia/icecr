@@ -1,15 +1,24 @@
+/**
+ * Top-level gate and route table.
+ * Not configured -> setup message. Loading -> spinner. Signed out -> Login.
+ * Signed in without a profile -> help screen. Otherwise the pages below, inside <Layout />.
+ *
+ * Adding a page: create it in src/features/<name>/, add a <Route> here and a menu link in
+ * components/layout/NavItems.jsx.
+ */
 import { Navigate, Route, Routes } from 'react-router-dom'
-import { useAuth } from './context/AuthContext'
-import { isSupabaseConfigured } from './lib/supabase'
-import { Button, FullScreen, Spinner } from './components/ui'
-import Layout from './components/Layout'
-import Login from './pages/Login'
-import Schedule from './pages/Schedule'
-import Resources from './pages/Resources'
-import Course from './pages/Course'
-import Events from './pages/Events'
-import EventDetail from './pages/EventDetail'
-import Members from './pages/Members'
+import { useAuth } from '@/context/AuthContext'
+import { isSupabaseConfigured } from '@/lib/supabase'
+import { Button, FullScreen, Spinner } from '@/components/ui'
+import Layout from '@/components/layout/Layout'
+import Login from '@/features/auth/Login'
+import Schedule from '@/features/schedule/Schedule'
+import Resources from '@/features/resources/Resources'
+import Course from '@/features/resources/Course'
+import Events from '@/features/events/Events'
+import EventDetail from '@/features/events/EventDetail'
+import Members from '@/features/members/Members'
+import Notifications from '@/features/notifications/Notifications'
 
 export default function App() {
   const { session, profile, profileError, email, loading, isMainCR, signOut } = useAuth()
@@ -49,6 +58,7 @@ export default function App() {
         <Route path="resources/:courseId" element={<Course />} />
         <Route path="events" element={<Events />} />
         <Route path="events/:id" element={<EventDetail />} />
+        <Route path="notifications" element={<Notifications />} />
         <Route path="members" element={isMainCR ? <Members /> : <Navigate to="/" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

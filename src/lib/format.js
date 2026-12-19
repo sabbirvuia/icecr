@@ -1,3 +1,6 @@
+/**
+ * Small formatting helpers for dates, file sizes, initials and event deadline state.
+ */
 export function fmtDateTime(value) {
   if (!value) return '—'
   return new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
@@ -6,6 +9,12 @@ export function fmtDateTime(value) {
 export function fmtDate(value) {
   if (!value) return '—'
   return new Date(value).toLocaleDateString(undefined, { dateStyle: 'medium' })
+}
+
+/** "9:41 PM": time of day only (chat-style timestamps). */
+export function fmtClock(value) {
+  if (!value) return ''
+  return new Date(value).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
 }
 
 export function fmtSize(bytes) {

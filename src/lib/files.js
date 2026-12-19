@@ -1,3 +1,7 @@
+/**
+ * File helpers: blocked extensions, type checks, size check, signed download URLs.
+ * Storage buckets are private; files are only ever opened through short-lived signed URLs.
+ */
 import { supabase } from './supabase'
 
 export const BLOCKED_EXT = ['exe', 'bat', 'cmd', 'msi', 'scr', 'com', 'vbs', 'ps1', 'jar', 'apk', 'sh', 'dll']

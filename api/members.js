@@ -1,4 +1,10 @@
+/**
+ * POST /api/members - member management, main CR only.
+ * Actions: create, reset-password, update-member, set-role, delete.
+ * Uses the service-role key (via _lib/admin.js) because creating logins is an Auth admin task.
+ */
 import { BUCKET, generatePassword, requireCR } from './_lib/admin.js'
+import { fail, parseBody } from './_lib/http.js'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const MAX_PER_REQUEST = 25
@@ -10,11 +16,7 @@ export default async function handler(req, res) {
   if (ctx.error) return res.status(ctx.status).json({ error: ctx.error })
   const { admin, user } = ctx
 
-  let body = req.body
-  if (typeof body === 'string') {
-    try { body = JSON.parse(body) } catch { body = {} }
-  }
-  body = body || {}
+  const body = parseBody(req)
 
   try {
     switch (body.action) {
@@ -28,12 +30,6 @@ export default async function handler(req, res) {
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message || 'Something went wrong.' })
   }
-}
-
-function fail(status, message) {
-  const e = new Error(message)
-  e.status = status
-  return e
 }
 
 async function createMembers(admin, { members, defaultPassword, role }) {

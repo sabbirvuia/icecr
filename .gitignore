@@ -14,8 +14,9 @@ build/
 # Vercel
 .vercel/
 
-# Vite cache
+# Vite cache and PWA dev output
 .vite/
+dev-dist/
 
 # OS generated files
 .DS_Store
