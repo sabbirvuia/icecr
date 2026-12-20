@@ -1,5 +1,6 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
 @theme {
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -64,3 +65,60 @@ main > div { animation: soft-enter .35s ease-out backwards; }
   .wave-drift { animation: none; }
   main > div { animation: none; }
 }
+
+
+/* ================= Night mode =================
+   Turned on by adding the class "dark" to <html> (see lib/theme.js). */
+.dark {
+  color-scheme: dark;
+  --night-bg: #2a2b31;          /* page background (your tone) */
+  --night-surface: #33343b;     /* cards, inputs, popups, header */
+  --night-raised: #3c3d46;      /* hover state */
+  --night-text: #eceef3;        /* main text */
+
+  --color-ink-soft: #a6aab6;    /* secondary text */
+  --color-paper: #2a2b31;
+  --color-line: #464851;        /* borders and dividers */
+  --color-signal-dark: #5fd0cc;
+  --color-signal-tint: #1f3b40;
+  --color-amber: #f0b254;
+  --color-amber-tint: #3b2f1a;
+  --color-danger-tint: #3d2224;
+  --color-ok: #6fd3a0;
+  --color-ok-tint: #1d3a2b;
+
+  color: var(--night-text);
+  background: var(--night-bg);
+}
+
+.dark .bg-white,
+.dark .bg-white\/80,
+.dark .bg-white\/90,
+.dark .bg-white\/95 { background-color: var(--night-surface); }
+.dark .bg-blue-50,
+.dark .bg-blue-50\/50,
+.dark .bg-blue-50\/70,
+.dark .bg-blue-50\/80 { background-color: var(--night-bg); }
+.dark .border-blue-100,
+.dark .border-blue-100\/80,
+.dark .border-blue-200,
+.dark .border-blue-50,
+.dark .border-slate-100 { border-color: var(--color-line); }
+
+.dark .text-ink,
+.dark .text-blue-950,
+.dark .text-blue-900,
+.dark .text-slate-800,
+.dark .text-slate-700,
+.dark .text-slate-600 { color: var(--night-text); }
+.dark .text-slate-500,
+.dark .text-slate-400 { color: var(--color-ink-soft); }
+.dark .text-danger { color: #f28b82; }
+.dark .bg-danger { background-color: #b42318; }
+
+.dark .hover\:bg-paper:hover,
+.dark .hover\:bg-blue-50:hover,
+.dark .hover\:bg-teal-50:hover { background-color: var(--night-raised); }
+.dark .hover\:bg-ink\/5:hover,
+.dark .bg-ink\/5 { background-color: rgb(255 255 255 / 0.07); }
+.dark .hover\:text-ink:hover { color: #fff; }

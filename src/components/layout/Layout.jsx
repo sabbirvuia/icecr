@@ -18,6 +18,7 @@ import ProfileModal from '@/features/profile/ProfileModal'
 import Avatar from './Avatar'
 import Brand from './Brand'
 import NavItems from './NavItems'
+import ThemeToggle from './ThemeToggle'
 
 function Shell() {
   const { profile, isMainCR, role, signOut } = useAuth()
@@ -32,10 +33,10 @@ function Shell() {
   }, [])
 
   return (
-    <div className="min-h-screen bg-[#f4f7fc] text-slate-800">
+    <div className="min-h-screen bg-paper text-slate-800">
 
       {/* Desktop Sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-(--shell-sidebar-w) flex-col bg-[#071b3b] px-5 py-6 text-white shadow-2xl shadow-blue-950/10 lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-(--shell-sidebar-w) flex-col bg-[#071b3b] dark:bg-[#1f2025] px-5 py-6 text-white shadow-2xl shadow-blue-950/10 lg:flex">
 
         <div className="border-b border-white/10 px-1 pb-7">
           <Brand light />
@@ -117,7 +118,7 @@ function Shell() {
                 <p className="text-sm font-bold text-blue-950">{name}</p>
                 <p className="text-xs text-slate-500">{roleLabel(role)}</p>
               </div>
-
+              <ThemeToggle />
               <NotificationBell />
 
               {/* Phone profile button (desktop has it in the sidebar) */}
@@ -140,10 +141,11 @@ function Shell() {
                 <LogOut size={17} />
               </button>
 
-              <div className="hidden items-center gap-2 rounded-full border border-blue-100 bg-blue-50/70 px-3 py-2 text-xs font-bold text-blue-800 sm:flex">
+              {/* <div className="hidden items-center gap-2 rounded-full border border-blue-100 bg-blue-50/70 px-3 py-2 text-xs font-bold text-blue-800 sm:flex">
                 <span className="size-2 rounded-full bg-emerald-500" />
                 Portal active
-              </div>
+              </div> */}
+              
             </div>
           </div>
 

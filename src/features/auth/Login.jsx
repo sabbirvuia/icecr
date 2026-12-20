@@ -2,7 +2,7 @@
  * Sign-in page: student ID + password. The ID becomes ID@domain for Supabase Auth (lib/config.js).
  * Keeps the ICE / DIU branding and the "Developed by" credit.
  */
-
+import ThemeToggle from '@/components/layout/ThemeToggle'
 import { useState } from 'react'
 import {
   User, Lock, Eye, EyeOff, ArrowRight,
@@ -108,7 +108,7 @@ export default function Login() {
   const githubLink = 'https://github.com/sabbirvuia'
 
   return (
-    <div className="min-h-screen overflow-hidden bg-[#f5f8ff] text-slate-800">
+    <div className="min-h-screen overflow-hidden bg-paper text-slate-800">
 
       {/* Navbar */}
       <nav className="relative z-10 border-b border-blue-100 bg-white/90 backdrop-blur-xl">
@@ -122,12 +122,15 @@ export default function Login() {
             <a href="#contact" className="transition hover:text-teal-600">Contact</a>
           </div>
 
-          <a
-            href="#login"
-            className="rounded-full bg-blue-950 px-5 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-teal-600"
-          >
-            Student Login <ArrowRight className="ml-1 inline" size={15} />
-          </a>
+            <div className="flex items-center gap-3">
+          
+            <a
+              href="#login"
+              className="rounded-full bg-blue-950 px-5 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-teal-600"
+            >
+              Student Login <ArrowRight className="ml-1 inline" size={15} />
+            </a>
+          </div>
         </div>
       </nav>
 
